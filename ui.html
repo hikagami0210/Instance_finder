@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <style>
+      body {
+        font-family: Inter, sans-serif;
+        padding: 20px;
+      }
+      select {
+        width: 100%;
+        margin: 8px 0;
+        padding: 8px;
+        border-radius: 4px;
+        border: 1px solid #e5e5e5;
+        font-family: Inter, sans-serif;
+        font-size: 14px;
+      }
+      select option {
+        padding: 8px;
+      }
+      button {
+        background: #18a0fb;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 8px 16px;
+        margin: 8px 0;
+        cursor: pointer;
+        width: 100%;
+      }
+      button:hover {
+        background: #0d8de3;
+      }
+      .section {
+        margin-bottom: 16px;
+      }
+      .variant-group {
+        margin-bottom: 12px;
+      }
+      .variant-label {
+        font-size: 12px;
+        color: #333;
+        margin-bottom: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="section">
+      <h3>マスターコンポーネント選択</h3>
+      <select id="componentSelect">
+        <option value="">コンポーネントを選択してください</option>
+      </select>
+    </div>
+
+    <div class="section" id="variantSection" style="display: none">
+      <h3>バリアント設定</h3>
+      <div id="variantControls"></div>
+    </div>
+
+    <button id="findInstances" disabled>インスタンスを検索</button>
+
+    <script>
+      let selectedComponent = null;
+      let variantProperties = {};
+      let allComponents = [];
+
+      // コンポーネントリストを受信して表示
+      window.onmessage = (event) => {
+        try {
+          const message = event.data.pluginMessage;
+          console.log("Received message:", message);
+
+          if (!message) {
+            console.warn("No plugin message in event:", event);
+            return;
+          }
+
+          if (message.type === "components") {
+            if (!Array.isArray(message.components)) {
+              console.error("Components is not an array:", message.components);
+              return;
+            }
+            allComponents = message.components;
+            console.log(`Total components found: ${allComponents.length}`);
+            console.log("Components:", allComponents);
+            console.log(
+              "ErrorState Components:",
+              allComponents.find((component) => component.name === "ErrorState")
+            );
+
+            updateComponentList();
+          } else if (message.type === "variants") {
+            showVariantControls(message.variants);
+          }
+        } catch (error) {
+          console.error("Error processing message:", error);
+        }
+      };
+
+      // コンポーネントリストを更新する関数
+      function updateComponentList() {
+        const select = document.getElementById("componentSelect");
+        console.log("Updating select element:", select);
+        select.innerHTML =
+          '<option value="">コンポーネントを選択してください</option>';
+
+        allComponents.forEach((component) => {
+          const option = document.createElement("option");
+          option.value = component.id;
+          option.textContent = component.name;
+          select.appendChild(option);
+        });
+      }
+
+      // コンポーネント選択時の処理
+      document
+        .getElementById("componentSelect")
+        .addEventListener("change", (e) => {
+          const componentId = e.target.value;
+          if (componentId) {
+            parent.postMessage(
+              { pluginMessage: { type: "getVariants", componentId } },
+              "*"
+            );
+            document.getElementById("variantSection").style.display = "block";
+          } else {
+            document.getElementById("variantSection").style.display = "none";
+          }
+          updateFindButton();
+        });
+
+      // バリアントコントロールを表示
+      function showVariantControls(variants) {
+        const container = document.getElementById("variantControls");
+        container.innerHTML = "";
+        variantProperties = {};
+
+        Object.entries(variants).forEach(([property, values]) => {
+          const group = document.createElement("div");
+          group.className = "variant-group";
+
+          const label = document.createElement("div");
+          label.className = "variant-label";
+          label.textContent = property;
+          group.appendChild(label);
+
+          const select = document.createElement("select");
+          select.innerHTML = '<option value="">選択してください</option>';
+          values.forEach((value) => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = value;
+            select.appendChild(option);
+          });
+
+          select.addEventListener("change", (e) => {
+            variantProperties[property] = e.target.value;
+            updateFindButton();
+          });
+
+          group.appendChild(select);
+          container.appendChild(group);
+        });
+      }
+
+      // 検索ボタンの状態を更新
+      function updateFindButton() {
+        const button = document.getElementById("findInstances");
+        const componentSelected =
+          document.getElementById("componentSelect").value !== "";
+        button.disabled = !componentSelected;
+      }
+
+      // インスタンス検索ボタンのクリックハンドラ
+      document.getElementById("findInstances").addEventListener("click", () => {
+        const componentId = document.getElementById("componentSelect").value;
+        parent.postMessage(
+          {
+            pluginMessage: {
+              type: "findInstances",
+              componentId,
+              variantProperties,
+            },
+          },
+          "*"
+        );
+      });
+    </script>
+  </body>
+</html>
