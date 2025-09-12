@@ -83,43 +83,6 @@ async function getVariantProperties(componentId: string): Promise<{
   return variants;
 }
 
-// インスタンスを検索する関数
-async function findInstances(
-  componentId: string,
-  variantProperties: { [key: string]: string }
-): Promise<InstanceNode[]> {
-  const instances: InstanceNode[] = [];
-
-  // すべてのページを読み込む
-  await figma.loadAllPagesAsync();
-
-  // すべてのページから指定されたコンポーネントのインスタンスを検索
-  for (const page of figma.root.children) {
-    const foundInstances = page.findAllWithCriteria({ types: ["INSTANCE"] });
-    foundInstances.forEach(async (instance: InstanceNode) => {
-      if ((await instance.getMainComponentAsync())?.id === componentId) {
-        // バリアントプロパティが一致するかチェック
-        let matches = true;
-        Object.entries(variantProperties).forEach(([property, value]) => {
-          if (
-            value &&
-            instance.variantProperties &&
-            instance.variantProperties[property] !== value
-          ) {
-            matches = false;
-          }
-        });
-
-        if (matches) {
-          instances.push(instance);
-        }
-      }
-    });
-  }
-
-  return instances;
-}
-
 // UIからのメッセージを処理
 figma.ui.onmessage = async (msg: Message) => {
   if (msg.type === "getVariants") {
@@ -128,28 +91,25 @@ figma.ui.onmessage = async (msg: Message) => {
     figma.ui.postMessage({ type: "variants", variants });
   } else if (msg.type === "findInstances") {
     // インスタンスを検索
-    const instances = await findInstances(
+    const instances = await findInstancesEfficiently(
       msg.componentId,
       msg.variantProperties
     );
 
     if (instances.length > 0) {
-      // 最初のインスタンスに移動して選択
-      const firstInstance = instances[0];
-      const parentPage = firstInstance.parent;
-      if (parentPage && parentPage.type === "PAGE") {
-        await figma.setCurrentPageAsync(parentPage);
-        figma.viewport.scrollAndZoomIntoView([firstInstance]);
-        figma.currentPage.selection = [firstInstance];
+      figma.notify(`${instances.length}個のインスタンスが見つかりました。`);
 
-        // 他のインスタンスがある場合はメッセージを表示
-        if (instances.length > 1) {
-          figma.notify(`${instances.length}個のインスタンスが見つかりました。`);
-        }
-      }
-    } else {
-      figma.notify("一致するインスタンスが見つかりませんでした。");
+      // 最初のインスタンスに移動
+      const firstInstance = instances[0];
+
+      // ビューポートを調整して選択
+      figma.viewport.scrollAndZoomIntoView([firstInstance]);
+      figma.currentPage.selection = [firstInstance];
+
+      // 他のインスタンスがある場合はメッセージを表示
     }
+  } else {
+    figma.notify("一致するインスタンスが見つかりませんでした。");
   }
 };
 
@@ -166,3 +126,46 @@ figma.ui.onmessage = async (msg: Message) => {
     console.error("Error getting components:", error);
   }
 })();
+
+async function findInstancesEfficiently(
+  componentSetId: string,
+  variantProperties: { [key: string]: string }
+): Promise<InstanceNode[]> {
+  // ComponentSetNodeを取得
+  const componentSet = await figma.getNodeByIdAsync(componentSetId);
+
+  if (!componentSet || componentSet.type !== "COMPONENT_SET") {
+    console.error("Component set not found");
+    return [];
+  }
+
+  const setChildren = componentSet.children;
+
+  // 各子コンポーネントのインスタンスを取得
+  const childrenInstances = await Promise.all(
+    setChildren
+      .filter((child): child is ComponentNode => child.type === "COMPONENT")
+      .map(async (component) => {
+        const instances = await component.getInstancesAsync();
+        return {
+          component,
+          instances,
+        };
+      })
+  );
+
+  // 現在のページのインスタンスのみを抽出し、バリアントでフィルタリング
+  const filteredInstances = childrenInstances
+    .map(({ instances }) => instances)
+    .flat()
+    .filter((instance) => {
+      // バリアントプロパティでフィルタリング
+      return Object.entries(variantProperties).every(
+        ([property, value]) =>
+          instance.componentProperties &&
+          instance.componentProperties[property].value === value
+      );
+    });
+
+  return filteredInstances;
+}
