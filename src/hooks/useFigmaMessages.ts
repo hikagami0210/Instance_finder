@@ -5,6 +5,7 @@ export const useFigmaMessages = () => {
   const [components, setComponents] = useState<ComponentInfo[]>([]);
   const [variants, setVariants] = useState<VariantProperties>({});
   const [searchResults, setSearchResults] = useState<InstanceNode[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -26,6 +27,7 @@ export const useFigmaMessages = () => {
         case "searchResults":
           if (message.instances) {
             setSearchResults(message.instances);
+            setIsSearching(false);
           }
           break;
       }
@@ -51,6 +53,7 @@ export const useFigmaMessages = () => {
 
   const findInstances = useCallback(
     (componentId: string, variantProperties: { [key: string]: string }) => {
+      setIsSearching(true);
       sendMessage({ type: "findInstances", componentId, variantProperties });
     },
     [sendMessage]
@@ -67,6 +70,7 @@ export const useFigmaMessages = () => {
     components,
     variants,
     searchResults,
+    isSearching,
     getVariants,
     findInstances,
     navigateToInstance,

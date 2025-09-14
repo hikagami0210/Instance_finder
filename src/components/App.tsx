@@ -11,6 +11,7 @@ export const App: FC = () => {
     components,
     variants,
     searchResults,
+    isSearching,
     getVariants,
     findInstances,
     navigateToInstance,
@@ -39,6 +40,7 @@ export const App: FC = () => {
   };
 
   const handleFindInstances = () => {
+    if (isSearching) return;
     if (selectedComponentId) {
       setCurrentInstanceIndex(0);
       findInstances(selectedComponentId, variantProperties);
@@ -52,7 +54,7 @@ export const App: FC = () => {
     }
   };
 
-  const isSearchEnabled = selectedComponentId !== "";
+  const isSearchEnabled = selectedComponentId !== "" && !isSearching;
 
   return (
     <div className={styles.app}>
@@ -71,9 +73,12 @@ export const App: FC = () => {
       <button
         onClick={handleFindInstances}
         disabled={!isSearchEnabled}
-        className={styles.button}
+        className={`${styles.button} ${
+          isSearching ? styles.buttonLoading : ""
+        }`}
       >
-        インスタンスを検索
+        {isSearching && <span className={styles.loadingSpinner}></span>}
+        {isSearching ? "検索中..." : "インスタンスを検索"}
       </button>
 
       <InstanceNavigation
