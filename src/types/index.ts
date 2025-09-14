@@ -1,49 +1,43 @@
 // Figmaプラグインの型定義（UI側で使用するため簡略化）
-export interface FigmaInstanceNode {
-  id: string;
-  name: string;
-  type: string;
-  componentProperties?: { [key: string]: { value: string | boolean } };
-}
 
-export interface GetVariantsMessage {
+export type GetVariantsMessage = {
   type: "getVariants";
   componentId: string;
-}
+};
 
-export interface FindInstancesMessage {
+export type FindInstancesMessage = {
   type: "findInstances";
   componentId: string;
   variantProperties: { [key: string]: string };
-}
+};
 
-export interface NavigateToInstanceMessage {
+export type NavigateToInstanceMessage = {
   type: "navigateToInstance";
-  instance: FigmaInstanceNode;
-}
+  instance: InstanceNode;
+};
 
 export type Message =
   | GetVariantsMessage
   | FindInstancesMessage
   | NavigateToInstanceMessage;
 
-export interface ComponentInfo {
+export type ComponentInfo = {
   id: string;
   name: string;
-}
+};
 
-export interface VariantProperty {
+export type VariantProperty = {
   type: string;
   options: string[];
-}
+};
 
-export interface VariantProperties {
+export type VariantProperties = {
   [key: string]: VariantProperty;
-}
+};
 
-export interface UIMessage {
-  type: 'components' | 'variants' | 'searchResults';
+export type UIMessage = {
+  type: "components" | "variants" | "searchResults";
   components?: ComponentInfo[];
   variants?: VariantProperties;
-  instances?: FigmaInstanceNode[];
-}
+  instances?: InstanceNode[];
+};

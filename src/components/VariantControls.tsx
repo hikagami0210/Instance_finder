@@ -1,11 +1,11 @@
 import { FC } from "react";
 import { VariantProperties } from "../types";
 
-interface VariantControlsProps {
+type VariantControlsProps = {
   variants: VariantProperties;
   variantProperties: { [key: string]: string };
   onVariantChange: (property: string, value: string) => void;
-}
+};
 
 export const VariantControls: FC<VariantControlsProps> = ({
   variants,

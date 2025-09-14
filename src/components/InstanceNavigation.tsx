@@ -1,11 +1,10 @@
 import { FC } from "react";
-import { FigmaInstanceNode } from "../types";
 
-interface InstanceNavigationProps {
-  instances: FigmaInstanceNode[];
+type InstanceNavigationProps = {
+  instances: InstanceNode[];
   currentIndex: number;
   onNavigate: (index: number) => void;
-}
+};
 
 export const InstanceNavigation: FC<InstanceNavigationProps> = ({
   instances,

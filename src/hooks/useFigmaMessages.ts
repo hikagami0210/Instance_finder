@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
-import { ComponentInfo, VariantProperties, UIMessage, FigmaInstanceNode } from "../types";
+import { ComponentInfo, VariantProperties, UIMessage } from "../types";
 
 export const useFigmaMessages = () => {
   const [components, setComponents] = useState<ComponentInfo[]>([]);
   const [variants, setVariants] = useState<VariantProperties>({});
-  const [searchResults, setSearchResults] = useState<FigmaInstanceNode[]>([]);
+  const [searchResults, setSearchResults] = useState<InstanceNode[]>([]);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -57,7 +57,7 @@ export const useFigmaMessages = () => {
   );
 
   const navigateToInstance = useCallback(
-    (instance: FigmaInstanceNode) => {
+    (instance: InstanceNode) => {
       sendMessage({ type: "navigateToInstance", instance });
     },
     [sendMessage]

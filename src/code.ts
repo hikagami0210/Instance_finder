@@ -1,19 +1,19 @@
 // メッセージの型定義
-interface GetVariantsMessage {
+type GetVariantsMessage = {
   type: "getVariants";
   componentId: string;
-}
+};
 
-interface FindInstancesMessage {
+type FindInstancesMessage = {
   type: "findInstances";
   componentId: string;
   variantProperties: { [key: string]: string };
-}
+};
 
-interface NavigateToInstanceMessage {
+type NavigateToInstanceMessage = {
   type: "navigateToInstance";
   instance: InstanceNode;
-}
+};
 
 type Message =
   | GetVariantsMessage

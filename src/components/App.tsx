@@ -3,6 +3,7 @@ import { useFigmaMessages } from "../hooks/useFigmaMessages";
 import { ComponentSelector } from "./ComponentSelector";
 import { VariantControls } from "./VariantControls";
 import { InstanceNavigation } from "./InstanceNavigation";
+
 import "../ui/styles.css";
 
 export const App: FC = () => {

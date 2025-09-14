@@ -1,11 +1,11 @@
 import { FC } from "react";
 import { ComponentInfo } from "../types";
 
-interface ComponentSelectorProps {
+type ComponentSelectorProps = {
   components: ComponentInfo[];
   selectedComponentId: string;
   onComponentSelect: (componentId: string) => void;
-}
+};
 
 export const ComponentSelector: FC<ComponentSelectorProps> = ({
   components,
