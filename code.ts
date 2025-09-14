@@ -10,7 +10,15 @@ interface FindInstancesMessage {
   variantProperties: { [key: string]: string };
 }
 
-type Message = GetVariantsMessage | FindInstancesMessage;
+interface NavigateToInstanceMessage {
+  type: "navigateToInstance";
+  instance: InstanceNode;
+}
+
+type Message =
+  | GetVariantsMessage
+  | FindInstancesMessage
+  | NavigateToInstanceMessage;
 
 figma.showUI(__html__, { width: 300, height: 400 });
 
@@ -46,7 +54,7 @@ async function getMasterComponents(): Promise<{ id: string; name: string }[]> {
 
 // バリアントプロパティを取得する関数
 async function getVariantProperties(componentId: string): Promise<{
-  [key: string]: string[];
+  [key: string]: { type: string; options: string[] };
 }> {
   const component = (await figma.getNodeByIdAsync(
     componentId
@@ -60,7 +68,7 @@ async function getVariantProperties(componentId: string): Promise<{
     return {};
   }
 
-  const variants: { [key: string]: string[] } = {};
+  const variants: { [key: string]: { type: string; options: string[] } } = {};
 
   // ComponentSetNodeの場合
   if (component.type === "COMPONENT_SET") {
@@ -71,11 +79,14 @@ async function getVariantProperties(componentId: string): Promise<{
     if (propertyDefinitions) {
       Object.entries(propertyDefinitions).forEach(([property, definition]) => {
         if (!variants[property]) {
-          variants[property] = [];
+          variants[property] = { type: definition.type, options: [] };
         }
         // variantPropertyの値を配列として取得
         if (definition.variantOptions) {
-          variants[property] = definition.variantOptions;
+          variants[property] = {
+            type: definition.type,
+            options: definition.variantOptions,
+          };
         }
       });
     }
@@ -89,6 +100,10 @@ figma.ui.onmessage = async (msg: Message) => {
     // バリアントプロパティを取得してUIに送信
     const variants = await getVariantProperties(msg.componentId);
     figma.ui.postMessage({ type: "variants", variants });
+  } else if (msg.type === "navigateToInstance") {
+    const instance = msg.instance;
+    figma.viewport.scrollAndZoomIntoView([instance]);
+    figma.currentPage.selection = [instance];
   } else if (msg.type === "findInstances") {
     // インスタンスを検索
     const instances = await findInstancesEfficiently(
@@ -99,17 +114,22 @@ figma.ui.onmessage = async (msg: Message) => {
     if (instances.length > 0) {
       figma.notify(`${instances.length}個のインスタンスが見つかりました。`);
 
+      // UIに結果を送信
+      figma.ui.postMessage({
+        type: "searchResults",
+        instances: instances,
+      });
+
       // 最初のインスタンスに移動
       const firstInstance = instances[0];
 
       // ビューポートを調整して選択
       figma.viewport.scrollAndZoomIntoView([firstInstance]);
       figma.currentPage.selection = [firstInstance];
-
-      // 他のインスタンスがある場合はメッセージを表示
+    } else {
+      console.log("一致するインスタンスが見つかりませんでした。");
+      figma.notify("一致するインスタンスが見つかりませんでした。");
     }
-  } else {
-    figma.notify("一致するインスタンスが見つかりませんでした。");
   }
 };
 
@@ -129,7 +149,7 @@ figma.ui.onmessage = async (msg: Message) => {
 
 async function findInstancesEfficiently(
   componentSetId: string,
-  variantProperties: { [key: string]: string }
+  variantProperties: { [key: string]: string | boolean }
 ): Promise<InstanceNode[]> {
   // ComponentSetNodeを取得
   const componentSet = await figma.getNodeByIdAsync(componentSetId);
@@ -154,16 +174,20 @@ async function findInstancesEfficiently(
       })
   );
 
+  console.log("childrenInstances", childrenInstances);
+
   // 現在のページのインスタンスのみを抽出し、バリアントでフィルタリング
   const filteredInstances = childrenInstances
     .map(({ instances }) => instances)
     .flat()
     .filter((instance) => {
+      console.log("instance", instance);
+
       // バリアントプロパティでフィルタリング
       return Object.entries(variantProperties).every(
         ([property, value]) =>
           instance.componentProperties &&
-          instance.componentProperties[property].value === value
+          `${instance.componentProperties[property].value}` === `${value}`
       );
     });
 

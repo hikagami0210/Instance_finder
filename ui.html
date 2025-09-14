@@ -59,10 +59,30 @@
 
     <button id="findInstances" disabled>インスタンスを検索</button>
 
+    <div
+      id="navigationControls"
+      style="display: none; margin-top: 16px; text-align: center"
+    >
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+        "
+      >
+        <button id="prevInstance" style="width: auto">&lt;</button>
+        <span id="instanceCounter">0 / 0</span>
+        <button id="nextInstance" style="width: auto">&gt;</button>
+      </div>
+    </div>
+
     <script>
       let selectedComponent = null;
       let variantProperties = {};
       let allComponents = [];
+      let currentInstances = [];
+      let currentInstanceIndex = 0;
 
       // コンポーネントリストを受信して表示
       window.onmessage = (event) => {
@@ -75,7 +95,11 @@
             return;
           }
 
-          if (message.type === "components") {
+          if (message.type === "searchResults") {
+            currentInstances = message.instances;
+            currentInstanceIndex = 0;
+            updateInstanceNavigation();
+          } else if (message.type === "components") {
             if (!Array.isArray(message.components)) {
               console.error("Components is not an array:", message.components);
               return;
@@ -135,7 +159,14 @@
         container.innerHTML = "";
         variantProperties = {};
 
-        Object.entries(variants).forEach(([property, values]) => {
+        console.log("variants", variants);
+
+        Object.entries(variants).forEach(([property, definition]) => {
+          // TEXTタイプはスキップ
+          if (definition.type === "TEXT") {
+            return;
+          }
+
           const group = document.createElement("div");
           group.className = "variant-group";
 
@@ -144,21 +175,56 @@
           label.textContent = property;
           group.appendChild(label);
 
-          const select = document.createElement("select");
-          select.innerHTML = '<option value="">選択してください</option>';
-          values.forEach((value) => {
-            const option = document.createElement("option");
-            option.value = value;
-            option.textContent = value;
-            select.appendChild(option);
-          });
+          if (definition.type === "BOOLEAN") {
+            // BOOLEANの場合はラジオボタンで表示
+            const radioGroup = document.createElement("div");
+            radioGroup.style.display = "flex";
+            radioGroup.style.gap = "16px";
 
-          select.addEventListener("change", (e) => {
-            variantProperties[property] = e.target.value;
-            updateFindButton();
-          });
+            ["true", "false"].forEach((value) => {
+              const radioWrapper = document.createElement("label");
+              radioWrapper.style.display = "flex";
+              radioWrapper.style.alignItems = "center";
+              radioWrapper.style.gap = "4px";
 
-          group.appendChild(select);
+              const radio = document.createElement("input");
+              radio.type = "radio";
+              radio.name = `radio_${property}`;
+              radio.value = value;
+
+              const radioLabel = document.createElement("span");
+              radioLabel.textContent = value === "true" ? "はい" : "いいえ";
+
+              radio.addEventListener("change", (e) => {
+                variantProperties[property] = e.target.value;
+                updateFindButton();
+              });
+
+              radioWrapper.appendChild(radio);
+              radioWrapper.appendChild(radioLabel);
+              radioGroup.appendChild(radioWrapper);
+            });
+
+            group.appendChild(radioGroup);
+          } else if (definition.type === "VARIANT") {
+            // VARIANTの場合は従来通りセレクトボックスで表示
+            const select = document.createElement("select");
+            select.innerHTML = '<option value="">選択してください</option>';
+            definition.options.forEach((value) => {
+              const option = document.createElement("option");
+              option.value = value;
+              option.textContent = value;
+              select.appendChild(option);
+            });
+
+            select.addEventListener("change", (e) => {
+              variantProperties[property] = e.target.value;
+              updateFindButton();
+            });
+
+            group.appendChild(select);
+          }
+
           container.appendChild(group);
         });
       }
@@ -171,9 +237,59 @@
         button.disabled = !componentSelected;
       }
 
+      // インスタンス間のナビゲーション
+      function updateInstanceNavigation() {
+        const navControls = document.getElementById("navigationControls");
+        const counter = document.getElementById("instanceCounter");
+        const prevButton = document.getElementById("prevInstance");
+        const nextButton = document.getElementById("nextInstance");
+
+        if (currentInstances.length > 0) {
+          navControls.style.display = "block";
+          counter.textContent = `${currentInstanceIndex + 1} / ${
+            currentInstances.length
+          }`;
+
+          prevButton.disabled = currentInstanceIndex === 0;
+          nextButton.disabled =
+            currentInstanceIndex === currentInstances.length - 1;
+        } else {
+          navControls.style.display = "none";
+        }
+      }
+
+      function navigateToInstance(index) {
+        currentInstanceIndex = index;
+        updateInstanceNavigation();
+
+        parent.postMessage(
+          {
+            pluginMessage: {
+              type: "navigateToInstance",
+              instance: currentInstances[currentInstanceIndex],
+            },
+          },
+          "*"
+        );
+      }
+
+      // ナビゲーションボタンのイベントリスナー
+      document.getElementById("prevInstance").addEventListener("click", () => {
+        if (currentInstanceIndex > 0) {
+          navigateToInstance(currentInstanceIndex - 1);
+        }
+      });
+
+      document.getElementById("nextInstance").addEventListener("click", () => {
+        if (currentInstanceIndex < currentInstances.length - 1) {
+          navigateToInstance(currentInstanceIndex + 1);
+        }
+      });
+
       // インスタンス検索ボタンのクリックハンドラ
       document.getElementById("findInstances").addEventListener("click", () => {
         const componentId = document.getElementById("componentSelect").value;
+        currentInstanceIndex = 0; // インデックスをリセット
         parent.postMessage(
           {
             pluginMessage: {
