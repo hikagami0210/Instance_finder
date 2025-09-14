@@ -1,5 +1,5 @@
-import React from 'react';
-import { VariantProperties } from '../types';
+import { FC } from "react";
+import { VariantProperties } from "../types";
 
 interface VariantControlsProps {
   variants: VariantProperties;
@@ -7,7 +7,7 @@ interface VariantControlsProps {
   onVariantChange: (property: string, value: string) => void;
 }
 
-export const VariantControls: React.FC<VariantControlsProps> = ({
+export const VariantControls: FC<VariantControlsProps> = ({
   variants,
   variantProperties,
   onVariantChange,
@@ -22,21 +22,21 @@ export const VariantControls: React.FC<VariantControlsProps> = ({
       <div id="variantControls">
         {Object.entries(variants).map(([property, definition]) => {
           // TEXTタイプはスキップ
-          if (definition.type === 'TEXT') return null;
+          if (definition.type === "TEXT") return null;
 
           return (
             <div key={property} className="variant-group">
               <div className="variant-label">{property}</div>
 
-              {definition.type === 'BOOLEAN' ? (
-                <div style={{ display: 'flex', gap: '16px' }}>
-                  {['true', 'false'].map((value) => (
+              {definition.type === "BOOLEAN" ? (
+                <div style={{ display: "flex", gap: "16px" }}>
+                  {["true", "false"].map((value) => (
                     <label
                       key={value}
                       style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '4px',
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "4px",
                       }}
                     >
                       <input
@@ -44,15 +44,17 @@ export const VariantControls: React.FC<VariantControlsProps> = ({
                         name={`radio_${property}`}
                         value={value}
                         checked={variantProperties[property] === value}
-                        onChange={(e) => onVariantChange(property, e.target.value)}
+                        onChange={(e) =>
+                          onVariantChange(property, e.target.value)
+                        }
                       />
-                      <span>{value === 'true' ? 'はい' : 'いいえ'}</span>
+                      <span>{value === "true" ? "はい" : "いいえ"}</span>
                     </label>
                   ))}
                 </div>
-              ) : definition.type === 'VARIANT' ? (
+              ) : definition.type === "VARIANT" ? (
                 <select
-                  value={variantProperties[property] || ''}
+                  value={variantProperties[property] || ""}
                   onChange={(e) => onVariantChange(property, e.target.value)}
                 >
                   <option value="">選択してください</option>

@@ -1,12 +1,13 @@
-import React from 'react';
+import { FC } from "react";
+import { FigmaInstanceNode } from "../types";
 
 interface InstanceNavigationProps {
-  instances: InstanceNode[];
+  instances: FigmaInstanceNode[];
   currentIndex: number;
   onNavigate: (index: number) => void;
 }
 
-export const InstanceNavigation: React.FC<InstanceNavigationProps> = ({
+export const InstanceNavigation: FC<InstanceNavigationProps> = ({
   instances,
   currentIndex,
   onNavigate,
@@ -28,23 +29,23 @@ export const InstanceNavigation: React.FC<InstanceNavigationProps> = ({
   return (
     <div
       style={{
-        display: 'block',
-        marginTop: '16px',
-        textAlign: 'center',
+        display: "block",
+        marginTop: "16px",
+        textAlign: "center",
       }}
     >
       <div
         style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '8px',
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "8px",
         }}
       >
         <button
           onClick={handlePrevious}
           disabled={currentIndex === 0}
-          style={{ width: 'auto' }}
+          style={{ width: "auto" }}
         >
           &lt;
         </button>
@@ -54,7 +55,7 @@ export const InstanceNavigation: React.FC<InstanceNavigationProps> = ({
         <button
           onClick={handleNext}
           disabled={currentIndex === instances.length - 1}
-          style={{ width: 'auto' }}
+          style={{ width: "auto" }}
         >
           &gt;
         </button>

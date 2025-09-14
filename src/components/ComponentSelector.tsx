@@ -1,5 +1,5 @@
-import React from 'react';
-import { ComponentInfo } from '../types';
+import { FC } from "react";
+import { ComponentInfo } from "../types";
 
 interface ComponentSelectorProps {
   components: ComponentInfo[];
@@ -7,7 +7,7 @@ interface ComponentSelectorProps {
   onComponentSelect: (componentId: string) => void;
 }
 
-export const ComponentSelector: React.FC<ComponentSelectorProps> = ({
+export const ComponentSelector: FC<ComponentSelectorProps> = ({
   components,
   selectedComponentId,
   onComponentSelect,

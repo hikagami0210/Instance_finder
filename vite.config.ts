@@ -8,7 +8,9 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [
-      react(),
+      react({
+        tsDecorators: true,
+      }),
       viteSingleFile(), // 常に単一ファイル出力（Figmaプラグイン要件）
     ],
     root: resolve("src/ui"),

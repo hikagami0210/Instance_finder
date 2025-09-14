@@ -9,7 +9,7 @@
     "build:dev": "tsc -p . && vite build --mode development",
     "dev": "concurrently --kill-others \"tsc -p . --watch\" \"vite build --mode development --watch\"",
     "dev:ui": "vite build --mode development --watch",
-    "lint": "echo 'Lint check skipped - build validates syntax'",
+    "lint": "eslint --ext .ts,.tsx --ignore-pattern node_modules --ignore-pattern dist .",
     "lint:fix": "eslint --ext .ts,.tsx --ignore-pattern node_modules --fix ."
   },
   "author": "",
@@ -43,6 +43,19 @@
     },
     "plugins": ["@typescript-eslint"],
     "root": true,
+    "env": {
+      "browser": true,
+      "es2020": true,
+      "node": true
+    },
+    "globals": {
+      "figma": "readonly",
+      "parent": "readonly",
+      "__html__": "readonly",
+      "InstanceNode": "readonly",
+      "ComponentNode": "readonly",
+      "ComponentSetNode": "readonly"
+    },
     "rules": {
       "@typescript-eslint/no-unused-vars": [
         "error",

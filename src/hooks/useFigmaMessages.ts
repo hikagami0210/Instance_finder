@@ -1,10 +1,10 @@
-import { useState, useEffect, useCallback } from 'react';
-import { ComponentInfo, VariantProperties, UIMessage } from '../types';
+import { useState, useEffect, useCallback } from "react";
+import { ComponentInfo, VariantProperties, UIMessage, FigmaInstanceNode } from "../types";
 
 export const useFigmaMessages = () => {
   const [components, setComponents] = useState<ComponentInfo[]>([]);
   const [variants, setVariants] = useState<VariantProperties>({});
-  const [searchResults, setSearchResults] = useState<InstanceNode[]>([]);
+  const [searchResults, setSearchResults] = useState<FigmaInstanceNode[]>([]);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -13,17 +13,17 @@ export const useFigmaMessages = () => {
       if (!message) return;
 
       switch (message.type) {
-        case 'components':
+        case "components":
           if (message.components) {
             setComponents(message.components);
           }
           break;
-        case 'variants':
+        case "variants":
           if (message.variants) {
             setVariants(message.variants);
           }
           break;
-        case 'searchResults':
+        case "searchResults":
           if (message.instances) {
             setSearchResults(message.instances);
           }
@@ -31,28 +31,37 @@ export const useFigmaMessages = () => {
       }
     };
 
-    window.addEventListener('message', handleMessage);
+    window.addEventListener("message", handleMessage);
 
     return () => {
-      window.removeEventListener('message', handleMessage);
+      window.removeEventListener("message", handleMessage);
     };
   }, []);
 
   const sendMessage = useCallback((message: object) => {
-    parent.postMessage({ pluginMessage: message }, '*');
+    parent.postMessage({ pluginMessage: message }, "*");
   }, []);
 
-  const getVariants = useCallback((componentId: string) => {
-    sendMessage({ type: 'getVariants', componentId });
-  }, [sendMessage]);
+  const getVariants = useCallback(
+    (componentId: string) => {
+      sendMessage({ type: "getVariants", componentId });
+    },
+    [sendMessage]
+  );
 
-  const findInstances = useCallback((componentId: string, variantProperties: { [key: string]: string }) => {
-    sendMessage({ type: 'findInstances', componentId, variantProperties });
-  }, [sendMessage]);
+  const findInstances = useCallback(
+    (componentId: string, variantProperties: { [key: string]: string }) => {
+      sendMessage({ type: "findInstances", componentId, variantProperties });
+    },
+    [sendMessage]
+  );
 
-  const navigateToInstance = useCallback((instance: InstanceNode) => {
-    sendMessage({ type: 'navigateToInstance', instance });
-  }, [sendMessage]);
+  const navigateToInstance = useCallback(
+    (instance: FigmaInstanceNode) => {
+      sendMessage({ type: "navigateToInstance", instance });
+    },
+    [sendMessage]
+  );
 
   return {
     components,

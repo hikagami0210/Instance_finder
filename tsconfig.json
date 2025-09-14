@@ -18,6 +18,6 @@
       "@/*": ["src/*"]
     }
   },
-  "include": ["src/code.ts", "src/types/**/*"],
-  "exclude": ["node_modules", "dist", "src/ui", "src/components", "src/hooks"]
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist"]
 }

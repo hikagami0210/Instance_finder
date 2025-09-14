@@ -1,3 +1,11 @@
+// Figmaプラグインの型定義（UI側で使用するため簡略化）
+export interface FigmaInstanceNode {
+  id: string;
+  name: string;
+  type: string;
+  componentProperties?: { [key: string]: { value: string | boolean } };
+}
+
 export interface GetVariantsMessage {
   type: "getVariants";
   componentId: string;
@@ -11,7 +19,7 @@ export interface FindInstancesMessage {
 
 export interface NavigateToInstanceMessage {
   type: "navigateToInstance";
-  instance: InstanceNode;
+  instance: FigmaInstanceNode;
 }
 
 export type Message =
@@ -37,5 +45,5 @@ export interface UIMessage {
   type: 'components' | 'variants' | 'searchResults';
   components?: ComponentInfo[];
   variants?: VariantProperties;
-  instances?: InstanceNode[];
+  instances?: FigmaInstanceNode[];
 }
