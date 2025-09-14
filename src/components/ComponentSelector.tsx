@@ -1,5 +1,6 @@
 import { FC } from "react";
 import { ComponentInfo } from "../types";
+import styles from "../ui/styles.module.css";
 
 type ComponentSelectorProps = {
   components: ComponentInfo[];
@@ -13,11 +14,12 @@ export const ComponentSelector: FC<ComponentSelectorProps> = ({
   onComponentSelect,
 }) => {
   return (
-    <div className="section">
+    <div className={styles.section}>
       <h3>マスターコンポーネント選択</h3>
       <select
         value={selectedComponentId}
         onChange={(e) => onComponentSelect(e.target.value)}
+        className={styles.select}
       >
         <option value="">コンポーネントを選択してください</option>
         {components.map((component) => (

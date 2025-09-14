@@ -1,4 +1,5 @@
 import { FC } from "react";
+import styles from "../ui/styles.module.css";
 
 type InstanceNavigationProps = {
   instances: InstanceNode[];
@@ -26,35 +27,22 @@ export const InstanceNavigation: FC<InstanceNavigationProps> = ({
   };
 
   return (
-    <div
-      style={{
-        display: "block",
-        marginTop: "16px",
-        textAlign: "center",
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: "8px",
-        }}
-      >
+    <div className={styles.navigation}>
+      <div className={styles.navigationControls}>
         <button
           onClick={handlePrevious}
           disabled={currentIndex === 0}
-          style={{ width: "auto" }}
+          className={`${styles.button} ${styles.navButton}`}
         >
           &lt;
         </button>
-        <span>
+        <span className={styles.counter}>
           {currentIndex + 1} / {instances.length}
         </span>
         <button
           onClick={handleNext}
           disabled={currentIndex === instances.length - 1}
-          style={{ width: "auto" }}
+          className={`${styles.button} ${styles.navButton}`}
         >
           &gt;
         </button>

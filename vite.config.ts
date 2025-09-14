@@ -13,6 +13,12 @@ export default defineConfig(({ mode }) => {
       }),
       viteSingleFile(), // 常に単一ファイル出力（Figmaプラグイン要件）
     ],
+    css: {
+      modules: {
+        localsConvention: 'camelCase',
+        generateScopedName: '[name]__[local]___[hash:base64:5]'
+      }
+    },
     root: resolve("src/ui"),
     base: "./", // 相対パス指定
     build: {

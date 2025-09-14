@@ -4,7 +4,7 @@ import { ComponentSelector } from "./ComponentSelector";
 import { VariantControls } from "./VariantControls";
 import { InstanceNavigation } from "./InstanceNavigation";
 
-import "../ui/styles.css";
+import styles from "../ui/styles.module.css";
 
 export const App: FC = () => {
   const {
@@ -55,7 +55,7 @@ export const App: FC = () => {
   const isSearchEnabled = selectedComponentId !== "";
 
   return (
-    <div style={{ fontFamily: "Inter, sans-serif", padding: "8px" }}>
+    <div className={styles.app}>
       <ComponentSelector
         components={components}
         selectedComponentId={selectedComponentId}
@@ -71,16 +71,7 @@ export const App: FC = () => {
       <button
         onClick={handleFindInstances}
         disabled={!isSearchEnabled}
-        style={{
-          background: isSearchEnabled ? "#18a0fb" : "#ccc",
-          color: "white",
-          border: "none",
-          borderRadius: "6px",
-          padding: "8px 16px",
-          margin: "8px 0",
-          cursor: isSearchEnabled ? "pointer" : "not-allowed",
-          width: "100%",
-        }}
+        className={styles.button}
       >
         インスタンスを検索
       </button>

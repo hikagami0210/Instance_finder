@@ -1,5 +1,6 @@
 import { FC } from "react";
 import { VariantProperties } from "../types";
+import styles from "../ui/styles.module.css";
 
 type VariantControlsProps = {
   variants: VariantProperties;
@@ -17,7 +18,7 @@ export const VariantControls: FC<VariantControlsProps> = ({
   if (!hasVariants) return null;
 
   return (
-    <div className="section">
+    <div className={styles.section}>
       <h3>バリアント設定</h3>
       <div id="variantControls">
         {Object.entries(variants).map(([property, definition]) => {
@@ -25,8 +26,8 @@ export const VariantControls: FC<VariantControlsProps> = ({
           if (definition.type === "TEXT") return null;
 
           return (
-            <div key={property} className="variant-group">
-              <div className="variant-label">{property}</div>
+            <div key={property} className={styles.variantGroup}>
+              <div className={styles.variantLabel}>{property}</div>
 
               {definition.type === "BOOLEAN" ? (
                 <div style={{ display: "flex", gap: "16px" }}>
@@ -56,6 +57,7 @@ export const VariantControls: FC<VariantControlsProps> = ({
                 <select
                   value={variantProperties[property] || ""}
                   onChange={(e) => onVariantChange(property, e.target.value)}
+                  className={styles.select}
                 >
                   <option value="">選択してください</option>
                   {definition.options.map((value) => (

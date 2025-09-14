@@ -1,9 +1,16 @@
-body {
+/* グローバルスタイル */
+:global(body) {
   font-family: Inter, sans-serif;
   padding: 20px;
 }
 
-select {
+/* コンポーネントスコープスタイル */
+.app {
+  font-family: Inter, sans-serif;
+  padding: 8px;
+}
+
+.select {
   width: 100%;
   margin: 8px 0;
   padding: 8px;
@@ -13,11 +20,11 @@ select {
   font-size: 14px;
 }
 
-select option {
+.select option {
   padding: 8px;
 }
 
-button {
+.button {
   background: #18a0fb;
   color: white;
   border: none;
@@ -28,11 +35,11 @@ button {
   width: 100%;
 }
 
-button:hover:not(:disabled) {
+.button:hover:not(:disabled) {
   background: #0d8de3;
 }
 
-button:disabled {
+.button:disabled {
   background: #ccc;
   cursor: not-allowed;
 }
@@ -41,12 +48,34 @@ button:disabled {
   margin-bottom: 16px;
 }
 
-.variant-group {
+.variantGroup {
   margin-bottom: 12px;
 }
 
-.variant-label {
+.variantLabel {
   font-size: 12px;
   color: #333;
   margin-bottom: 4px;
+}
+
+.navigation {
+  display: block;
+  margin-top: 16px;
+  text-align: center;
+}
+
+.navigationControls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.navButton {
+  width: auto;
+}
+
+.counter {
+  font-size: 14px;
+  color: #333;
 }
