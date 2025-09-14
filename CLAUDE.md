@@ -9,11 +9,17 @@ Instance Finder は Figma プラグインで、コンポーネントセットの
 ## 開発コマンド
 
 ```bash
-# TypeScriptをJavaScriptにコンパイル
+# 本番用ビルド（TypeScript + Vite）
 npm run build
 
-# TypeScriptファイルを監視してリアルタイムコンパイル
-npm run watch
+# 開発用ビルド（ソースマップ付き、minify無し）
+npm run build:dev
+
+# 開発時のホットリロード（推奨）
+npm run dev
+
+# UI部分のみ監視モード
+npm run dev:ui
 
 # コードの文法チェック
 npm run lint
@@ -22,12 +28,25 @@ npm run lint
 npm run lint:fix
 ```
 
+## 開発ワークフロー
+
+**ホットリロード開発:**
+1. `npm run dev` を実行（TypeScript + Vite の監視モード）
+2. ファイル変更時に自動ビルドされ単一HTMLファイルが更新
+3. Figmaプラグインで手動リロード（Cmd+R / Ctrl+R）
+
+**注意:** Figmaプラグインは外部ファイル参照に制限があるため、開発時も本番時も単一HTMLファイル（vite-plugin-singlefile使用）でビルドします。
+
 ## アーキテクチャ
 
-### プラグイン構成
-- `code.ts`: Figma APIとの通信を行うメインロジック
-- `ui.html`: プラグインのユーザーインターフェース
-- `manifest.json`: プラグイン設定（APIアクセス権、UIファイル等）
+### プラグイン構成（React + Vite版）
+- `src/code.ts`: Figma APIとの通信を行うメインロジック
+- `src/ui/`: Reactベースのユーザーインターフェース
+- `src/components/`: Reactコンポーネント群
+- `src/hooks/`: カスタムhooks（useFigmaMessages等）
+- `src/types/`: TypeScript型定義
+- `vite.config.ts`: Viteによる高速ビルド設定
+- `manifest.json`: プラグイン設定（dist/index.htmlを参照）
 
 ### メッセージベースアーキテクチャ
 プラグインコードとUIはメッセージパッシングで通信：

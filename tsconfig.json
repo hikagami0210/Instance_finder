@@ -1,9 +1,23 @@
 {
   "compilerOptions": {
-    "target": "es6",
-    "lib": ["es2017", "es2019"],
+    "target": "es2020",
+    "lib": ["es2020", "dom"],
+    "module": "commonjs",
     "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
     "moduleResolution": "node",
-    "typeRoots": ["./node_modules/@figma"]
-  }
+    "allowSyntheticDefaultImports": true,
+    "jsx": "react-jsx",
+    "declaration": true,
+    "outDir": "./dist",
+    "typeRoots": ["./node_modules/@figma", "./node_modules/@types"],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"]
+    }
+  },
+  "include": ["src/code.ts", "src/types/**/*"],
+  "exclude": ["node_modules", "dist", "src/ui", "src/components", "src/hooks"]
 }

@@ -1,0 +1,52 @@
+body {
+  font-family: Inter, sans-serif;
+  padding: 20px;
+}
+
+select {
+  width: 100%;
+  margin: 8px 0;
+  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid #e5e5e5;
+  font-family: Inter, sans-serif;
+  font-size: 14px;
+}
+
+select option {
+  padding: 8px;
+}
+
+button {
+  background: #18a0fb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  margin: 8px 0;
+  cursor: pointer;
+  width: 100%;
+}
+
+button:hover:not(:disabled) {
+  background: #0d8de3;
+}
+
+button:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+.section {
+  margin-bottom: 16px;
+}
+
+.variant-group {
+  margin-bottom: 12px;
+}
+
+.variant-label {
+  font-size: 12px;
+  color: #333;
+  margin-bottom: 4px;
+}
