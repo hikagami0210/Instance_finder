@@ -1,5 +1,6 @@
 import { FC } from "react";
 import { ComponentInfo } from "../types";
+import { Combobox } from "./ui/combobox";
 import styles from "../ui/styles.module.css";
 
 type ComponentSelectorProps = {
@@ -13,21 +14,24 @@ export const ComponentSelector: FC<ComponentSelectorProps> = ({
   selectedComponentId,
   onComponentSelect,
 }) => {
+  const comboboxOptions = components
+    .map((component) => ({
+      value: component.id,
+      label: component.name,
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+
   return (
     <div className={styles.section}>
-      <h3>マスターコンポーネント選択</h3>
-      <select
+      <h3 className="text-sm font-medium mb-2">マスターコンポーネント選択</h3>
+      <Combobox
+        options={comboboxOptions}
         value={selectedComponentId}
-        onChange={(e) => onComponentSelect(e.target.value)}
-        className={styles.select}
-      >
-        <option value="">コンポーネントを選択してください</option>
-        {components.map((component) => (
-          <option key={component.id} value={component.id}>
-            {component.name}
-          </option>
-        ))}
-      </select>
+        placeholder="コンポーネントを選択してください"
+        emptyText="コンポーネントが見つかりませんでした。"
+        onSelect={onComponentSelect}
+        className="w-full"
+      />
     </div>
   );
 };

@@ -8,17 +8,23 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [
-      react({
-        tsDecorators: true,
-      }),
+      react(),
       viteSingleFile(), // 常に単一ファイル出力（Figmaプラグイン要件）
     ],
     css: {
       modules: {
-        localsConvention: 'camelCase',
-        generateScopedName: '[name]__[local]___[hash:base64:5]'
-      }
+        localsConvention: "camelCase",
+        generateScopedName: "[name]__[local]___[hash:base64:5]",
+      },
+      postcss: {
+        plugins: [require("@tailwindcss/postcss"), require("autoprefixer")],
+      },
+      devSourcemap: isDev,
     },
+    optimizeDeps: {
+      force: isDev,
+    },
+    cacheDir: isDev ? ".vite-dev" : ".vite",
     root: resolve("src/ui"),
     base: "./", // 相対パス指定
     build: {
@@ -35,7 +41,13 @@ export default defineConfig(({ mode }) => {
       emptyOutDir: false,
       watch: isDev
         ? {
-            include: "src/ui/**/*",
+            include: [
+              "src/ui/**/*",
+              "src/components/**/*",
+              "src/lib/**/*",
+              "tailwind.config.js",
+            ],
+            exclude: ["node_modules/**", "dist/**"],
           }
         : null,
     },
