@@ -25,9 +25,11 @@ export const VariantControls: FC<VariantControlsProps> = ({
           // TEXTタイプはスキップ
           if (definition.type === "TEXT") return null;
 
+          const formattedProperty = property.split("#")[0];
+
           return (
             <div key={property} className={styles.variantGroup}>
-              <div className={styles.variantLabel}>{property}</div>
+              <div className={styles.variantLabel}>{formattedProperty}</div>
 
               {definition.type === "BOOLEAN" ? (
                 <div style={{ display: "flex", gap: "16px" }}>

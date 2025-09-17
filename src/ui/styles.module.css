@@ -132,3 +132,19 @@
     transform: rotate(360deg);
   }
 }
+
+/* CommandItem 選択状態のスタイル強制適用 */
+:global([cmdk-item][data-selected="true"]) {
+  background-color: hsl(var(--accent)) !important;
+  color: hsl(var(--accent-foreground)) !important;
+}
+
+:global([cmdk-item]:hover) {
+  background-color: hsl(var(--accent)) !important;
+  color: hsl(var(--accent-foreground)) !important;
+}
+
+:global([cmdk-item][data-disabled="true"]) {
+  pointer-events: none !important;
+  opacity: 0.5 !important;
+}

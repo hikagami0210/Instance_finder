@@ -54,20 +54,16 @@ export function Combobox({
       </PopoverTrigger>
       <PopoverContent className="w-full p-0">
         <Command>
-          <CommandInput placeholder="検索..." />
+          <CommandInput placeholder="検索" />
           <CommandList>
             <CommandEmpty>{emptyText}</CommandEmpty>
             <CommandGroup>
               {options.map((option) => (
                 <CommandItem
                   key={option.value}
-                  value={option.label}
-                  onSelect={(selectedLabel) => {
-                    // ラベルから対応するvalueを見つける
-                    const selectedOption = options.find(opt => opt.label === selectedLabel);
-                    if (selectedOption) {
-                      onSelect(selectedOption.value === value ? "" : selectedOption.value);
-                    }
+                  value={`${option.label} ${option.value}`}
+                  onSelect={() => {
+                    onSelect(option.value === value ? "" : option.value);
                     setOpen(false);
                   }}
                 >
