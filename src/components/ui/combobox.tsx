@@ -18,14 +18,14 @@ export type ComboboxOption = {
   label: string;
 };
 
-interface ComboboxProps {
+type ComboboxProps = {
   options: ComboboxOption[];
   value?: string;
   placeholder?: string;
   emptyText?: string;
-  onSelect: (value: string) => void;
+  onSelect: (_value: string) => void;
   className?: string;
-}
+};
 
 export function Combobox({
   options,
