@@ -20,10 +20,10 @@ export type ComboboxOption = {
 
 type ComboboxProps = {
   options: ComboboxOption[];
+  onSelect: (value: string) => void;
   value?: string;
   placeholder?: string;
   emptyText?: string;
-  onSelect: (_value: string) => void;
   className?: string;
 };
 
@@ -66,6 +66,7 @@ export function Combobox({
                     onSelect(option.value === value ? "" : option.value);
                     setOpen(false);
                   }}
+                  disabled={option.value === value}
                 >
                   <Check
                     className={cn(
