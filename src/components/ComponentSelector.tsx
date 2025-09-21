@@ -23,7 +23,7 @@ export const ComponentSelector: FC<ComponentSelectorProps> = ({
 
   return (
     <div className={styles.section}>
-      <h3 className="text-sm font-medium mb-2">マスターコンポーネント選択</h3>
+      <h3 className={styles.sectionTitle}>コンポーネント選択</h3>
       <Combobox
         options={comboboxOptions}
         value={selectedComponentId}
