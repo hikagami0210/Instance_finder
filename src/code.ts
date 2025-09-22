@@ -25,42 +25,47 @@ figma.showUI(__html__, { width: 300, height: 400 });
 // UIからのメッセージを処理
 figma.ui.onmessage = async (msg: Message) => {
   try {
-    if (msg.type === "getVariants") {
-      // バリアントプロパティを取得してUIに送信
-      const variants = await getVariantProperties(msg.componentId);
-      figma.ui.postMessage({ type: "variants", variants });
-    } else if (msg.type === "navigateToInstance") {
-      const instance = msg.instance;
-      await navigateToInstance(instance);
-    } else if (msg.type === "findInstances") {
-      // インスタンスを検索
-      const instances = await findInstancesEfficiently(
-        msg.componentId,
-        msg.variantProperties
-      );
+    switch (msg.type) {
+      case "getVariants": {
+        // バリアントプロパティを取得してUIに送信
+        const variants = await getVariantProperties(msg.componentId);
+        figma.ui.postMessage({ type: "variants", variants });
+        break;
+      }
+      case "navigateToInstance": {
+        const instance = msg.instance;
+        await navigateToInstance(instance);
+        break;
+      }
+      case "findInstances": {
+        // インスタンスを検索
+        const instances = await findInstancesEfficiently(
+          msg.componentId,
+          msg.variantProperties
+        );
 
-      // 結果を送信
-      figma.ui.postMessage({
-        type: "searchResults",
-        instances: instances,
-      });
+        figma.ui.postMessage({
+          type: "searchResults",
+          instances: instances,
+        });
 
-      if (instances.length > 0) {
-        figma.notify(`${instances.length}個のインスタンスが見つかりました。`);
-        // 最初のインスタンスに移動
-        navigateToInstance(instances[0]);
-      } else {
-        console.log("一致するインスタンスが見つかりませんでした。");
-        figma.notify("一致するインスタンスが見つかりませんでした。");
+        if (instances.length > 0) {
+          figma.notify(`${instances.length}個のインスタンスが見つかりました。`);
+          // 最初のインスタンスに移動
+          navigateToInstance(instances[0]);
+        } else {
+          console.log("一致するインスタンスが見つかりませんでした。");
+          figma.notify("一致するインスタンスが見つかりませんでした。");
+        }
+        break;
+      }
+      default: {
+        console.warn("Unknown message type:", (msg as Message).type);
       }
     }
   } catch (error) {
     console.error("error:", error);
     figma.notify("エラーが発生しました。");
-    figma.ui.postMessage({
-      type: "searchResults",
-      instances: [],
-    });
   }
 };
 

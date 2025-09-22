@@ -156,3 +156,8 @@
   pointer-events: none !important;
   opacity: 0.5 !important;
 }
+
+.comboboxContent {
+  width: var(--radix-popover-trigger-width);
+  max-height: var(--radix-popover-content-available-height);
+}
