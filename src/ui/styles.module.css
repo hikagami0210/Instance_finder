@@ -25,13 +25,15 @@
 /* グローバルスタイル */
 :global(body) {
   font-family: Inter, sans-serif;
-  padding: 20px;
 }
 
 /* コンポーネントスコープスタイル */
 .app {
+  /* background-color: aqua; */
   font-family: Inter, sans-serif;
   padding: 8px;
+  height: 100%;
+  width: 100%;
 }
 
 .select {

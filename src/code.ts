@@ -77,12 +77,6 @@ async function getMasterComponents(): Promise<{ id: string; name: string }[]> {
       types: ["COMPONENT_SET"],
     });
 
-    console.log(
-      `foundComponents: ${foundComponents.filter(
-        (component) => component.name === "ErrorState"
-      )}`
-    );
-
     foundComponents.forEach((component: ComponentNode | ComponentSetNode) => {
       components.push({
         id: component.id,
@@ -213,7 +207,7 @@ async function findInstancesEfficiently(
         while (node.parent) {
           node = node.parent;
           if (node.type === "PAGE") {
-            node.id === figma.currentPage.id;
+            return node.id === figma.currentPage.id;
           }
         }
         return false;
