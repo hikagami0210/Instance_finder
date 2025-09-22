@@ -14,10 +14,16 @@
     "outDir": "./dist",
     "typeRoots": ["./node_modules/@figma", "./node_modules/@types"],
     "baseUrl": ".",
+    "rootDirs": [".", "generated"],
     "paths": {
       "@/*": ["src/*"]
-    }
+    },
+    "plugins": [
+      {
+        "name": "@css-modules-kit/ts-plugin"
+      }
+    ]
   },
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "generated/**/*"],
   "exclude": ["node_modules", "dist"]
 }
