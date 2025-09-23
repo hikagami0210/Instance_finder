@@ -1,5 +1,5 @@
 import { FC } from "react";
-import styles from "../ui/styles.module.css";
+import styles from "./InstanceNavigation.module.css";
 
 type InstanceNavigationProps = {
   instances: InstanceNode[];
@@ -32,7 +32,7 @@ export const InstanceNavigation: FC<InstanceNavigationProps> = ({
         <button
           onClick={handlePrevious}
           disabled={currentIndex === 0}
-          className={`${styles.button} ${styles.navButton}`}
+          className={styles.button}
         >
           &lt;
         </button>
@@ -42,7 +42,7 @@ export const InstanceNavigation: FC<InstanceNavigationProps> = ({
         <button
           onClick={handleNext}
           disabled={currentIndex === instances.length - 1}
-          className={`${styles.button} ${styles.navButton}`}
+          className={styles.button}
         >
           &gt;
         </button>

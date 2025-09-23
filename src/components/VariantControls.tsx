@@ -1,6 +1,6 @@
 import { FC } from "react";
 import { VariantProperties } from "../types";
-import styles from "../ui/styles.module.css";
+import styles from "./VariantControls.module.css";
 
 type VariantControlsProps = {
   variants: VariantProperties;

@@ -3,7 +3,7 @@ import { Check, ChevronsUpDown } from "lucide-react";
 
 import { cn } from "../../lib/utils";
 import { Button } from "./button";
-import styles from "../../ui/styles.module.css";
+import styles from "./combobox.module.css";
 import {
   Command,
   CommandEmpty,
@@ -13,6 +13,7 @@ import {
   CommandList,
 } from "./command";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
+import { FC, useState } from "react";
 
 export type ComboboxOption = {
   value: string;
@@ -21,22 +22,22 @@ export type ComboboxOption = {
 
 type ComboboxProps = {
   options: ComboboxOption[];
+  placeholder: string;
+  emptyText: string;
   onSelect: (value: string) => void;
   value?: string;
-  placeholder?: string;
-  emptyText?: string;
   className?: string;
 };
 
-export function Combobox({
+export const Combobox: FC<ComboboxProps> = ({
   options,
   value,
-  placeholder = "選択してください",
-  emptyText = "見つかりませんでした。",
+  emptyText,
+  placeholder,
   onSelect,
   className,
-}: ComboboxProps) {
-  const [open, setOpen] = React.useState(false);
+}) => {
+  const [open, setOpen] = useState(false);
 
   const selectedOption = options.find((option) => option.value === value);
 
@@ -87,4 +88,4 @@ export function Combobox({
       </PopoverContent>
     </Popover>
   );
-}
+};

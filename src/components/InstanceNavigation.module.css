@@ -1,0 +1,37 @@
+.navigation {
+  display: block;
+  margin-top: 16px;
+  text-align: center;
+}
+
+.navigationControls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.button {
+  background: #18a0fb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  margin: 8px 0;
+  cursor: pointer;
+  width: auto;
+}
+
+.button:hover:not(:disabled) {
+  background: #0d8de3;
+}
+
+.button:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+.counter {
+  font-size: 14px;
+  color: #333;
+}

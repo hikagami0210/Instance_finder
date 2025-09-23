@@ -4,7 +4,8 @@ import { ComponentSelector } from "./ComponentSelector";
 import { VariantControls } from "./VariantControls";
 import { InstanceNavigation } from "./InstanceNavigation";
 
-import styles from "../ui/styles.module.css";
+import styles from "./App.module.css";
+import "../styles/globals.module.css";
 
 export const App: FC = () => {
   const {

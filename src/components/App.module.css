@@ -1,0 +1,55 @@
+.app {
+  font-family: Inter, sans-serif;
+  padding: 8px;
+  height: 100%;
+  width: 100%;
+}
+
+.button {
+  background: #18a0fb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  margin: 8px 0;
+  cursor: pointer;
+  width: 100%;
+}
+
+.button:hover:not(:disabled) {
+  background: #0d8de3;
+}
+
+.button:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+.buttonLoading {
+  position: relative;
+}
+
+.buttonLoading:disabled {
+  background: #18a0fb;
+  cursor: wait;
+}
+
+.loadingSpinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #ffffff40;
+  border-radius: 50%;
+  border-top: 2px solid #ffffff;
+  animation: spin 1s linear infinite;
+  margin-right: 8px;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}

@@ -1,7 +1,7 @@
 import { FC } from "react";
 import { ComponentInfo } from "../types";
 import { Combobox } from "./ui/combobox";
-import styles from "../ui/styles.module.css";
+import styles from "./ComponentSelector.module.css";
 
 type ComponentSelectorProps = {
   components: ComponentInfo[];
